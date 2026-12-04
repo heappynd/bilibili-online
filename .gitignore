@@ -1,7 +1,10 @@
 node_modules/
+.edgeone/
 .oil-ui/
 .agents/
 skills-lock.json
 *.log
+.env
+.tef_dist/
 .DS_Store
 Thumbs.db

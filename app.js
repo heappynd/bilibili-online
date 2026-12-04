@@ -107,7 +107,13 @@ function setCover(image, item, eager = false) {
     return;
   }
 
-  image.src = `/api/cover?url=${encodeURIComponent(picture)}`;
+  // Bilibili's CDN serves images over HTTPS when no Referer is sent. Every
+  // cover <img> carries referrerpolicy="no-referrer", so load directly instead
+  // of routing image bytes through a serverless function.
+  const direct = picture.startsWith("//")
+    ? `https:${picture}`
+    : picture.replace(/^http:\/\//i, "https://");
+  image.src = direct;
   if (image.complete && image.naturalWidth > 0) {
     image.classList.add("is-loaded");
   }
