@@ -1,6 +1,22 @@
-# 实时在看榜
+# B站实时在看人数排行榜 · Bilibili Live Index
 
-B 站实时在看人数榜单。数据来自 `/x/web-interface/online/list`，页面展示接口返回的全部条目（当前为 20 条），每 30 秒自动刷新。
+[![Vercel](https://img.shields.io/badge/Vercel-Live-black?logo=vercel)](https://bilibili-online.vercel.app)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js)](https://nodejs.org)
+
+B 站实时在看人数排行榜。每 30 秒读取 Bilibili `/x/web-interface/online/list`，按 `online_count` 从高到低展示接口返回的全部条目（当前 20 条），包含视频封面、UP 主、播放量、在线人数与数据分布条。
+
+**在线访问：<https://bilibili-online.vercel.app>**
+
+![B站实时在看人数排行榜截图](assets/preview.jpg)
+
+## 功能
+
+- 展示接口返回的全部条目，不做 Top 10 截断
+- 每 30 秒自动刷新，也支持手动刷新
+- 刷新失败时保留上一次数据，并显示「同步失败」
+- 视频封面直连 B 站 HTTPS CDN，`referrerpolicy="no-referrer"` 避免防盗链
+- 桌面端与移动端响应式布局，带骨架屏、数据信号条和入场动画
+- 服务端代理 B 站接口，避免浏览器 CORS
 
 ## 运行
 
@@ -12,10 +28,6 @@ npm start
 ```
 
 打开 <http://127.0.0.1:3000>。可用 `PORT` 环境变量改端口，例如 `PORT=8080 node server.mjs`。
-
-## 在线地址
-
-<https://bilibili-online.vercel.app>
 
 ## 部署到 Vercel
 
@@ -45,6 +57,10 @@ edgeone makers deploy --platform skill-unknown
 - 封面直接使用 B 站 HTTPS CDN 地址，`<img>` 带 `referrerpolicy="no-referrer"`，避免防盗链和混合内容。
 - 首次进入有骨架屏与错峰入场动画；手动刷新和 30 秒自动刷新都不会重播入场动画。
 - 刷新失败时保留上一次数据，并在顶栏标记「同步失败」。
+
+## 关键词
+
+B站实时在看、Bilibili 在线人数、B站直播人气排行、B站热度榜、实时排行榜、Bilibili API、Vercel Serverless、Node.js、视频在线观看人数。
 
 ## 说明
 
