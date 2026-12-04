@@ -8,3 +8,4 @@ skills-lock.json
 .tef_dist/
 .DS_Store
 Thumbs.db
+.vercel

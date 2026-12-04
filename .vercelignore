@@ -1,0 +1,12 @@
+.agents
+.oil-ui
+.edgeone
+.git
+.env
+skills-lock.json
+*.log
+cloud-functions
+edgeone.json
+server.mjs
+README.md
+package-lock.json
