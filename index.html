@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>实时在看榜 · BILIBILI LIVE INDEX</title>
+  <meta name="description" content="每 30 秒更新的 B 站实时在看人数榜单，展示接口返回的全部条目与视频封面。">
+  <meta name="theme-color" content="#080b09">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="rail" aria-hidden="true">BILIBILI · REAL-TIME VIEWERS · 20 FEEDS</div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect x="1" y="1" width="30" height="30" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 23V15M13 23V10M18 23V13M23 23V7" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-cn">在看榜</span>
+        <span class="brand-en">BILIBILI LIVE INDEX</span>
+      </span>
+    </a>
+
+    <div class="topbar-right">
+      <div class="live-status" id="live-status" data-state="loading">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="status-text">正在同步</span>
+      </div>
+      <time class="stamp" id="updated-at" datetime="">--:--:--</time>
+      <button class="refresh" id="refresh" type="button" aria-label="立即刷新榜单">
+        <svg viewBox="0 0 20 20" aria-hidden="true" fill="none">
+          <path d="M16.5 8.5A6.5 6.5 0 1 0 17 12" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M16.5 3.5v5h-5" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <span>刷新</span>
+      </button>
+    </div>
+    <div class="load-line" aria-hidden="true"><span id="load-progress"></span></div>
+  </header>
+
+  <main class="shell">
+    <section class="board-head">
+      <div class="board-title">
+        <p class="eyebrow"><span class="eyebrow-index">01</span> BILIBILI · REAL-TIME VIEWERS</p>
+        <h1>实时在看榜</h1>
+        <p class="board-desc">按当前在看人数排序。接口返回多少条，这里就显示多少条。</p>
+      </div>
+      <div class="board-side">
+        <div class="signal-wrap" aria-hidden="true">
+          <div class="signal" id="signal"></div>
+          <span class="signal-caption">20 条样本 · 在线人数分布</span>
+        </div>
+        <div class="board-stat">
+          <span class="stat-label">榜内合计</span>
+          <span class="stat-value"><strong id="total-viewers">--</strong><span>人在看</span></span>
+          <span class="stat-note">全部 <b id="item-count">--</b> 条</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="status-region" class="sr-only" role="status" aria-live="polite"></div>
+
+    <section id="skeleton" class="skeleton" aria-hidden="true">
+      <div class="skeleton-podium">
+        <div class="sk sk-champion"></div>
+        <div class="sk-runners">
+          <div class="sk sk-runner"></div>
+          <div class="sk sk-runner"></div>
+        </div>
+      </div>
+      <div class="sk-list">
+        <div class="sk sk-row"></div>
+        <div class="sk sk-row"></div>
+        <div class="sk sk-row"></div>
+        <div class="sk sk-row"></div>
+        <div class="sk sk-row"></div>
+      </div>
+    </section>
+
+    <div id="content" hidden>
+      <section class="podium" aria-label="排名前三">
+        <a class="champion" id="champion" target="_blank" rel="noopener noreferrer">
+          <span class="sr-only">第 1 名，</span>
+          <span class="champion-cover cover">
+            <img alt="" loading="eager" referrerpolicy="no-referrer">
+            <span class="cover-wash" aria-hidden="true"></span>
+            <span class="champion-rank" aria-hidden="true">01</span>
+          </span>
+          <span class="champion-body">
+            <span class="champion-top">
+              <span class="rank-kicker" aria-hidden="true">NO. 01 / 现在</span>
+              <span class="on-air" aria-hidden="true"><i aria-hidden="true"></i>ON AIR</span>
+            </span>
+            <span class="champion-content">
+              <span class="champion-title"></span>
+              <span class="champion-up"></span>
+            </span>
+            <span class="champion-bottom">
+              <span class="champion-metric"><strong></strong><span>人正在看</span></span>
+              <span class="champion-meta">
+                <span class="champion-views"></span>
+                <span class="open-hint">打开 B 站 <span aria-hidden="true">↗</span></span>
+              </span>
+              <span class="share champion-share" aria-hidden="true"><i></i></span>
+            </span>
+          </span>
+        </a>
+        <div class="runners" id="runners"></div>
+      </section>
+
+      <section class="rest" aria-labelledby="rest-title">
+        <header class="rest-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-index">02</span> RANKING CONTINUED</p>
+            <h2 id="rest-title">第 4 名起</h2>
+          </div>
+          <p class="rest-note">同一套排序，不做截断</p>
+        </header>
+        <ol class="rank-list" id="rank-list"></ol>
+      </section>
+    </div>
+
+    <section id="error" class="error-panel" role="alert" hidden>
+      <p class="eyebrow"><span class="eyebrow-index">!</span> CONNECTION LOST</p>
+      <h2>榜单暂时没接上</h2>
+      <p id="error-message">请检查网络后重试。已加载的数据会保留到下一次刷新。</p>
+      <button class="error-retry" id="error-retry" type="button">重新连接</button>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <p>数据源：B站 <code>/x/web-interface/online/list</code></p>
+        <p>每 30 秒自动刷新 · 榜单为接口返回的全部实时样本，非全站完整排名。</p>
+      </div>
+      <p class="footer-mark">NO ALGORITHM, JUST NOW.</p>
+    </footer>
+  </main>
+
+  <template id="runner-template">
+    <a class="runner" target="_blank" rel="noopener noreferrer">
+      <span class="sr-only runner-sr"></span>
+      <span class="runner-rank" aria-hidden="true"></span>
+      <span class="runner-cover cover">
+        <img alt="" loading="eager" referrerpolicy="no-referrer">
+      </span>
+      <span class="runner-body">
+        <span class="runner-title"></span>
+        <span class="runner-up"></span>
+        <span class="runner-bottom"><strong></strong><span>人在看</span></span>
+      </span>
+    </a>
+  </template>
+
+  <template id="row-template">
+    <li class="rank-row">
+      <a target="_blank" rel="noopener noreferrer">
+        <span class="sr-only row-sr"></span>
+        <span class="row-rank" aria-hidden="true"></span>
+        <span class="row-cover cover">
+          <img alt="" loading="lazy" referrerpolicy="no-referrer">
+        </span>
+        <span class="row-main">
+          <span class="row-title"></span>
+          <span class="row-up"></span>
+        </span>
+        <span class="row-views">
+          <span class="row-label">播放</span>
+          <strong></strong>
+        </span>
+        <span class="row-data">
+          <strong class="row-online"></strong>
+          <span class="row-label">人在看</span>
+          <span class="row-share" aria-hidden="true"><i></i></span>
+        </span>
+        <span class="row-arrow" aria-hidden="true">↗</span>
+      </a>
+    </li>
+  </template>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

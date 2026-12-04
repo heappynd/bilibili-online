@@ -1,0 +1,18 @@
+{
+  "name": "bilibili-live-index",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "B站实时在看人数榜单",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heappynd/bilibili-online.git"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
